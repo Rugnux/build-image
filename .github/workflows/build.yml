@@ -1,0 +1,77 @@
+# A push or pull request builds and checks the image. A tag vX.Y also publishes it as version X.Y.
+name: Build image
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.ref_type != 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: docker build --pull -t jfjoch-build .
+      - name: Check
+        run: docker run --rm -v "$PWD/check.sh:/check.sh:ro" jfjoch-build /check.sh
+      - name: Disk space left
+        run: df -h /
+
+  publish:
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: write
+    # Two runs of one tag must not both find the version free
+    concurrency: publish-${{ github.ref_name }}
+    env:
+      REPOSITORY: fleon-psi/jfjoch-build
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      # Before the long build. Only a clear "not found" lets it go on: a published version is never replaced.
+      # The registry also says "not found" for an image whose format is not in the Accept header.
+      - name: The version must be new
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+$ ]]; then echo "The tag must be vX.Y"; exit 1; fi
+          version=${GITHUB_REF_NAME#v}
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          token=$(curl -fsS -u "$GITHUB_ACTOR:$TOKEN" \
+            "https://ghcr.io/token?service=ghcr.io&scope=repository:$REPOSITORY:pull,push" | jq -r .token)
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $token" \
+            -H 'Accept: application/vnd.oci.image.index.v1+json' \
+            -H 'Accept: application/vnd.oci.image.manifest.v1+json' \
+            -H 'Accept: application/vnd.docker.distribution.manifest.list.v2+json' \
+            -H 'Accept: application/vnd.docker.distribution.manifest.v2+json' \
+            "https://ghcr.io/v2/$REPOSITORY/manifests/$version")
+          echo "Version $version: the registry answers $status"
+          if [ "$status" != 404 ]; then echo "Version $version exists, or this cannot be told"; exit 1; fi
+      - name: Build
+        run: |
+          docker build --pull --build-arg VERSION="$VERSION" --build-arg REVISION="$GITHUB_SHA" \
+            -t "ghcr.io/$REPOSITORY:$VERSION" .
+      - name: Check
+        run: docker run --rm -v "$PWD/check.sh:/check.sh:ro" "ghcr.io/$REPOSITORY:$VERSION" /check.sh
+      - name: Push
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "ghcr.io/$REPOSITORY:$VERSION"
+          docker logout ghcr.io
+          digest=$(docker inspect --format '{{index .RepoDigests 0}}' "ghcr.io/$REPOSITORY:$VERSION")
+          echo "ghcr.io/$REPOSITORY:$VERSION@${digest#*@}" | tee -a "$GITHUB_STEP_SUMMARY"
