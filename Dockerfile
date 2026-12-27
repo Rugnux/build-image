@@ -8,10 +8,7 @@ RUN dnf -y install epel-release && \
     dnf -y install --enablerepo=devel --setopt=install_weak_deps=False \
       git-core which ca-certificates tar gzip xz bzip2 make patch file findutils rpm-build python3 \
       gcc-toolset-13-gcc-c++ \
-      libxcb-devel xcb-util-devel xcb-util-cursor-devel xcb-util-image-devel xcb-util-keysyms-devel \
-      xcb-util-renderutil-devel xcb-util-wm-devel libxkbcommon-devel libxkbcommon-x11-devel \
-      libX11-devel libXext-devel libXrender-devel libXi-devel libSM-devel libICE-devel \
-      mesa-libGL-devel mesa-libEGL-devel libdrm-devel libglvnd-devel fontconfig-devel freetype-devel && \
+      fontconfig-devel freetype-devel && \
     dnf clean all && rm -rf /var/cache/dnf
 
 # CMake and Ninja are pinned and not the distro's, which move under us at every base-image refresh:
@@ -41,12 +38,14 @@ RUN cd /tmp && \
 ENV PATH=/opt/rh/gcc-toolset-13/root/usr/bin:/opt/cmake/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 ENV CC=/opt/rh/gcc-toolset-13/root/usr/bin/gcc CXX=/opt/rh/gcc-toolset-13/root/usr/bin/g++
 
-# Static D-Bus and Qt, built in a stage of their own: only what they install gets into the image
+# Static D-Bus, X11 client libraries and Qt, built in a stage of their own: only what they install gets into the image
 FROM base AS qt
-RUN dnf -y install --enablerepo=devel expat-devel perl
+RUN dnf -y install --enablerepo=devel expat-devel perl meson bison
 ENV DBUS_VERSION=1.14.10 DBUS_SHA256=ba1f21d2bd9d339da2d4aa8780c09df32fea87998b73da24f49ab9df1e36a50f
 COPY build-dbus.sh /tmp/
 RUN /tmp/build-dbus.sh
+COPY build-xcb.sh /tmp/
+RUN /tmp/build-xcb.sh
 ENV QT_VERSION=6.11.1 \
     QTBASE_SHA256=d9594a31228aa23ad6b531719a29b45f0f3989fe6c136d45767ea179f233c1ac \
     QTCHARTS_SHA256=3fe3ed318c2a86d1417c5c29cf7494275e8fd4b537cd37453f5599c57365515c
@@ -60,10 +59,11 @@ RUN /tmp/install-aarch64-cross.sh && rm /tmp/install-aarch64-cross.sh && \
     dnf clean all && rm -rf /var/cache/dnf
 COPY aarch64-toolchain.cmake /opt/aarch64/toolchain.cmake
 COPY --from=qt /opt/dbus /opt/dbus
+COPY --from=qt /opt/xcb /opt/xcb
 COPY --from=qt /opt/qt /opt/qt
-# libdbus is needed here too, and not only when Qt is built: every user of Qt6::DBus runs
-# find_package(DBus1) again through Qt's exported config.
-ENV CMAKE_PREFIX_PATH=/opt/qt:/opt/dbus
+# libdbus and libxcb are needed here too, and not only when Qt is built: every user of Qt looks for them
+# again through Qt's exported config.
+ENV CMAKE_PREFIX_PATH=/opt/qt:/opt/dbus:/opt/xcb
 # The actions of a CI workflow run on it: Gitea's runner takes it from the image, GitHub's brings its own
 COPY --from=node:22.24.0-trixie /usr/local/bin/node /usr/local/bin/node
 COPY --from=node:22.24.0-trixie /usr/local/LICENSE /usr/share/licenses/node/LICENSE

@@ -10,6 +10,8 @@ in `/usr/share/licenses/jfjoch-build/`.
 | Qt 6.11.1, qtbase: tools (moc, rcc, uic, qdbusxml2cpp, ...) | GPL-3.0-only WITH Qt-GPL-exception-1.0 | the same | the same |
 | Qt Charts 6.11.1 | **GPL-3.0-only**, not LGPL | `/opt/qt/share/licenses/qtcharts` | [qtcharts](https://download.qt.io/archive/qt/6.11/6.11.1/submodules/qtcharts-everywhere-src-6.11.1.tar.xz) |
 | D-Bus 1.14.10 | AFL-2.1 or GPL-2.0-or-later; some tools GPL-2.0-or-later only | `/opt/dbus/share/licenses` | [dbus](https://dbus.freedesktop.org/releases/dbus/dbus-1.14.10.tar.xz) |
+| libXau 1.0.12, libxcb 1.17.0, xcb-proto 1.17.0, xcb-util 0.4.1, -cursor 0.1.6, -image 0.4.1, -keysyms 0.4.1, -renderutil 0.3.10, -wm 0.4.2, xorgproto 2026.1 | MIT and X11, see the texts | `/opt/xcb/share/licenses` | [X.Org](https://xorg.freedesktop.org/archive/individual/), in `lib`, `xcb` and `proto` |
+| libxkbcommon 1.7.0 | MIT and X11, see the text | `/opt/xcb/share/licenses/libxkbcommon` | [libxkbcommon](https://github.com/xkbcommon/libxkbcommon/archive/refs/tags/xkbcommon-1.7.0.tar.gz) |
 | CMake 3.31.8 (Kitware's binary) | BSD-3-Clause; the libraries in it have their own | `/opt/cmake/doc/cmake` | [cmake](https://github.com/Kitware/CMake/releases/download/v3.31.8/cmake-3.31.8.tar.gz) |
 | Ninja 1.13.2 (the project's binary) | Apache-2.0 | `/usr/share/licenses/ninja` | [ninja](https://github.com/ninja-build/ninja/archive/refs/tags/v1.13.2.tar.gz) |
 | Node.js 22.24.0 (the binary of the official image) | MIT; the libraries in it have their own | `/usr/share/licenses/node` | [node](https://nodejs.org/dist/v22.24.0/node-v22.24.0.tar.xz) |
@@ -19,7 +21,7 @@ in `/usr/share/licenses/jfjoch-build/`.
 
 ## Qt modules
 
-Built from qtbase: Core, Gui, Widgets, OpenGL, OpenGLWidgets, DBus, Concurrent, Xml, PrintSupport, and the
+Built from qtbase: Core, Gui, Widgets, DBus, Concurrent, Xml, PrintSupport, and the
 platform, image and input plugins. From qtcharts: Charts.
 
 qtbase contains code of others, linked statically. The main parts are PCRE2 10.47 with sljit (BSD), libpng 1.6.58

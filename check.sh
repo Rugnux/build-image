@@ -64,9 +64,9 @@ mkdir qt
 cat > qt/CMakeLists.txt <<'EOF'
 cmake_minimum_required(VERSION 3.25)
 project(check CXX)
-find_package(Qt6 REQUIRED COMPONENTS Widgets Charts Concurrent DBus OpenGLWidgets)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Charts Concurrent DBus)
 qt_add_executable(check main.cpp)
-target_link_libraries(check PRIVATE Qt6::Widgets Qt6::Charts Qt6::Concurrent Qt6::DBus Qt6::OpenGLWidgets)
+target_link_libraries(check PRIVATE Qt6::Widgets Qt6::Charts Qt6::Concurrent Qt6::DBus)
 # To run without a display; xcb is there by default
 qt_import_plugins(check INCLUDE Qt6::QOffscreenIntegrationPlugin)
 EOF
@@ -96,7 +96,10 @@ cmake -G Ninja -S qt -B qt-build -DCMAKE_BUILD_TYPE=Release
 cmake --build qt-build
 QT_QPA_PLATFORM=offscreen qt-build/check || fail "the Qt program does not run or has no xcb plugin"
 readelf -d qt-build/check | grep NEEDED | tee needed.txt
-if grep -iE 'qt|dbus|pcre|png16' needed.txt; then fail "needs a library that must be static"; fi
+if grep -iE 'qt|dbus|pcre|png16|GL|drm|xcb|xkb|X11' needed.txt; then fail "needs a library that it should not"; fi
+# What the X11 libraries read at run time must come from the system
+strings -a qt-build/check > strings.txt
+if grep /opt/xcb strings.txt; then fail "looks for files in /opt/xcb"; fi
 
 rm -rf "$tmp"
 echo "== All good"

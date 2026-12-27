@@ -11,6 +11,7 @@ oldest system the programs must run on. The image has its own versions, independ
 | CMake, Ninja | 3.31.8, 1.13.2 | in the `PATH` |
 | Qt, static: qtbase and Qt Charts | 6.11.1 | `/opt/qt` |
 | D-Bus library, static | 1.14.10 | `/opt/dbus` |
+| X11 client libraries, static: libxcb, xcb-util, libxkbcommon | 1.17.0, 0.4, 1.7.0 | `/opt/xcb` |
 | GCC for aarch64 with the libraries of RHEL 8 | 12.1 | `/opt/aarch64` |
 | CMake toolchain file for aarch64 | | `/opt/aarch64/toolchain.cmake` |
 | Node.js, for the actions of a CI workflow | 22.24.0 | in the `PATH` |
