@@ -52,21 +52,33 @@ ENV QT_VERSION=6.11.1 \
 COPY build-qt.sh /tmp/
 RUN /tmp/build-qt.sh
 
+# QEMU runs the aarch64 programs. RHEL 8 has no package of it; Debian's is one static program per processor
+FROM debian:trixie-slim AS qemu
+RUN apt-get update && apt-get -y install --no-install-recommends qemu-user && \
+    mkdir /licenses && \
+    cp /usr/share/doc/qemu-user/copyright /usr/share/common-licenses/GPL-* /usr/share/common-licenses/LGPL-* /licenses/ && \
+    dpkg-query -W -f '${Package} ${Version}\nBuilt-Using: ${Built-Using}\nStatic-Built-Using: ${Static-Built-Using}\n' qemu-user > /licenses/packages.txt
+
 FROM base
+# Node.js: the actions of a CI workflow run on it. Gitea's runner takes it from the image, GitHub's brings its own
+RUN dnf -y module enable nodejs:22 && \
+    dnf -y install --setopt=install_weak_deps=False nodejs && \
+    dnf clean all && rm -rf /var/cache/dnf
 # For the aarch64 rugnux: the cross compiler, the aarch64 libraries of RHEL 8 and the CMake toolchain file
 COPY install-aarch64-cross.sh /tmp/
 RUN /tmp/install-aarch64-cross.sh && rm /tmp/install-aarch64-cross.sh && \
     dnf clean all && rm -rf /var/cache/dnf
 COPY aarch64-toolchain.cmake /opt/aarch64/toolchain.cmake
+COPY --from=qemu /usr/bin/qemu-aarch64 /usr/local/bin/qemu-aarch64
+COPY --from=qemu /licenses /usr/share/licenses/qemu
+# Where QEMU finds the aarch64 libraries
+ENV QEMU_LD_PREFIX=/opt/aarch64/sysroot
 COPY --from=qt /opt/dbus /opt/dbus
 COPY --from=qt /opt/xcb /opt/xcb
 COPY --from=qt /opt/qt /opt/qt
 # libdbus and libxcb are needed here too, and not only when Qt is built: every user of Qt looks for them
 # again through Qt's exported config.
 ENV CMAKE_PREFIX_PATH=/opt/qt:/opt/dbus:/opt/xcb
-# The actions of a CI workflow run on it: Gitea's runner takes it from the image, GitHub's brings its own
-COPY --from=node:22.24.0-trixie /usr/local/bin/node /usr/local/bin/node
-COPY --from=node:22.24.0-trixie /usr/local/LICENSE /usr/share/licenses/node/LICENSE
 COPY licenses/ninja.txt /usr/share/licenses/ninja/COPYING
 COPY LICENSE THIRD_PARTY_NOTICES.md /usr/share/licenses/jfjoch-build/
 
@@ -78,7 +90,7 @@ LABEL org.opencontainers.image.title="jfjoch-build" \
       org.opencontainers.image.source="https://github.com/fleon-psi/jfjoch-build" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}" \
-      org.opencontainers.image.licenses="GPL-3.0-only AND LGPL-3.0-only AND GPL-3.0-or-later WITH GCC-exception-3.1 AND (AFL-2.1 OR GPL-2.0-or-later) AND BSD-3-Clause AND Apache-2.0 AND MIT"
+      org.opencontainers.image.licenses="GPL-3.0-only AND LGPL-3.0-only AND GPL-3.0-or-later WITH GCC-exception-3.1 AND (AFL-2.1 OR GPL-2.0-or-later) AND GPL-2.0-only AND BSD-3-Clause AND Apache-2.0 AND MIT"
 
 WORKDIR /workspace
 CMD ["/bin/bash", "-l"]

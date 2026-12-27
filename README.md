@@ -14,10 +14,11 @@ oldest system the programs must run on. The image has its own versions, independ
 | X11 client libraries, static: libxcb, xcb-util, libxkbcommon | 1.17.0, 0.4, 1.7.0 | `/opt/xcb` |
 | GCC for aarch64 with the libraries of RHEL 8 | 12.1 | `/opt/aarch64` |
 | CMake toolchain file for aarch64 | | `/opt/aarch64/toolchain.cmake` |
-| Node.js, for the actions of a CI workflow | 22.24.0 | in the `PATH` |
+| QEMU, to run aarch64 programs: `qemu-aarch64 <program>` | 10.0 | in the `PATH` |
+| Node.js, for the actions of a CI workflow | 22 | in the `PATH` |
 
-Downloads have a fixed version and checksum in the `Dockerfile`. The base image, the Node.js image and the packages of
-Rocky Linux and EPEL are those of the day of the build, so building again gives a slightly different image.
+Downloads have a fixed version and checksum in the `Dockerfile`. The base image and the packages of Rocky Linux, EPEL
+and Debian (QEMU) are those of the day of the build, so building again gives a slightly different image.
 
 ## Use
 
@@ -38,7 +39,7 @@ For a build with CUDA, run `docker/install-cuda.sh` of Jungfraujoch in the conta
 
 The build directory is in the container and goes away with it. For aarch64 add
 `-DCMAKE_TOOLCHAIN_FILE=/opt/aarch64/toolchain.cmake` and `-DJFJOCH_RUGNUX_ONLY=ON` in place of
-`-DJFJOCH_VIEWER_ONLY=ON`, and build `rugnux`.
+`-DJFJOCH_VIEWER_ONLY=ON`, and build `rugnux`. `qemu-aarch64` runs the result, much slower than an aarch64 machine.
 
 ## Change and release
 

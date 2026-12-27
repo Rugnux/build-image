@@ -18,6 +18,7 @@ aarch64-linux-gnu-g++ --version | sed -n 1p
 cmake --version | sed -n 1p
 echo "ninja $(ninja --version)"
 echo "node $(node --version)"
+qemu-aarch64 --version | sed -n 1p
 echo "Qt $(/opt/qt/bin/qtpaths --qt-version)"
 /opt/dbus/bin/dbus-daemon --version | sed -n 1p
 git --version
@@ -58,6 +59,7 @@ cmake -G Ninja -S cxx -B arm-build -DCMAKE_TOOLCHAIN_FILE=/opt/aarch64/toolchain
 cmake --build arm-build
 file arm-build/check | tee arm.txt
 grep -q "ELF 64-bit LSB.*ARM aarch64" arm.txt || fail "not an aarch64 program"
+qemu-aarch64 arm-build/check
 
 echo "== Static Qt program"
 mkdir qt
