@@ -2,7 +2,7 @@
 
 The scripts of this repository are GPL-3.0-only (`LICENSE`). The image they build contains the software of
 others below, unmodified. The licence texts are in the image, at the paths given here. This file is there too,
-in `/usr/share/licenses/jfjoch-build/`.
+in `/usr/share/licenses/rugnux-build-image/`.
 
 | Component | Licence | Texts in the image | Exact source |
 |---|---|---|---|

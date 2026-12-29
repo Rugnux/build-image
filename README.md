@@ -1,8 +1,8 @@
-# Jungfraujoch build image
+# Build image of Rugnux and Jungfraujoch
 
 The build environment of the Linux programs of
-[Jungfraujoch](https://gitea.psi.ch/mx/jungfraujoch), as a Docker image for x86-64. It is based on RHEL 8, the
-oldest system the programs must run on. The image has its own versions, independent of those of Jungfraujoch.
+[Rugnux and Jungfraujoch](https://github.com/rugnux/rugnux), as a Docker image for x86-64. It is based on RHEL 8, the
+oldest system the programs must run on. The image has its own versions, independent of those of the programs.
 
 | Content | Version | Where |
 |---|---|---|
@@ -25,16 +25,16 @@ and Debian (QEMU) are those of the day of the build, so building again gives a s
 Name the version and the digest. The digest is what counts: it can never mean another image. It is printed at the
 end of the release run.
 
-    ghcr.io/fleon-psi/jfjoch-build:X.Y@sha256:<digest>
+    ghcr.io/rugnux/build-image:X.Y@sha256:<digest>
 
-From the top of the Jungfraujoch source, for a viewer that runs on the CPU:
+From the top of their source, for a viewer that runs on the CPU:
 
-    docker run --rm -v "$PWD":/workspace ghcr.io/fleon-psi/jfjoch-build:X.Y@sha256:<digest> bash -ec '
+    docker run --rm -v "$PWD":/workspace ghcr.io/rugnux/build-image:X.Y@sha256:<digest> bash -ec '
         git config --global --add safe.directory /workspace
         cmake -G Ninja -S . -B /tmp/build -DJFJOCH_VIEWER_ONLY=ON -DJFJOCH_USE_CUDA=OFF
         ninja -C /tmp/build jfjoch_viewer'
 
-For a build with CUDA, run `docker/install-cuda.sh` of Jungfraujoch in the container first: it installs CUDA into
+For a build with CUDA, run `tools/ci/install-cuda.sh` of that source in the container first: it installs CUDA into
 `/usr/local/cuda`, where the compiler path and the toolchain file expect it.
 
 The build directory is in the container and goes away with it. For aarch64 add
@@ -43,16 +43,16 @@ The build directory is in the container and goes away with it. For aarch64 add
 
 ## Change and release
 
-1. Change the files. `docker build -t jfjoch-build .` builds the image, and
-   `docker run --rm -v "$PWD/check.sh:/check.sh:ro" jfjoch-build /check.sh` checks it.
+1. Change the files. `docker build -t build-image .` builds the image, and
+   `docker run --rm -v "$PWD/check.sh:/check.sh:ro" build-image /check.sh` checks it.
    GitHub does the same for every pull request and every push to `main`.
 2. If a version changed, change it in the table above and in `THIRD_PARTY_NOTICES.md` too.
-3. Tag the commit: `git tag v1.1 && git push origin v1.1`. GitHub builds, checks and publishes version `1.1`.
-4. Put the version and the digest from the end of the run into Jungfraujoch.
+3. Tag the commit: `git tag v1.4 && git push origin v1.4`. GitHub builds, checks and publishes version `1.4`.
+4. Put the version and the digest from the end of the run into the workflows of the programs.
 
 A published version is never replaced: the run fails if it exists.
 
-After the very first release the package is private. Make it public once, in its settings on GitHub.
+Versions up to 1.2 are at `ghcr.io/fleon-psi/jfjoch-build`. After the very first release here the package is private. Make it public once, in its settings on GitHub.
 
 ## Licences
 

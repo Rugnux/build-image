@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Paul Scherrer Institute
 # SPDX-License-Identifier: GPL-3.0-only
 #
-# The build environment of the Linux programs of Jungfraujoch: see README.md.
+# The build environment of the Linux programs of Rugnux and Jungfraujoch: see README.md.
 FROM rockylinux/rockylinux:8 AS base
 # The documentation of the packages stays: some have their licence text there.
 RUN dnf -y install epel-release && \
@@ -80,14 +80,14 @@ COPY --from=qt /opt/qt /opt/qt
 # again through Qt's exported config.
 ENV CMAKE_PREFIX_PATH=/opt/qt:/opt/dbus:/opt/xcb
 COPY licenses/ninja.txt /usr/share/licenses/ninja/COPYING
-COPY LICENSE THIRD_PARTY_NOTICES.md /usr/share/licenses/jfjoch-build/
+COPY LICENSE THIRD_PARTY_NOTICES.md /usr/share/licenses/rugnux-build-image/
 
 # The licences are those of the main parts: THIRD_PARTY_NOTICES.md has the rest
 ARG VERSION=unreleased
 ARG REVISION=unknown
-LABEL org.opencontainers.image.title="jfjoch-build" \
-      org.opencontainers.image.description="Build environment of the Linux programs of Jungfraujoch" \
-      org.opencontainers.image.source="https://github.com/fleon-psi/jfjoch-build" \
+LABEL org.opencontainers.image.title="Rugnux build image" \
+      org.opencontainers.image.description="Build environment of the Linux programs of Rugnux and Jungfraujoch" \
+      org.opencontainers.image.source="https://github.com/Rugnux/build-image" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}" \
       org.opencontainers.image.licenses="GPL-3.0-only AND LGPL-3.0-only AND GPL-3.0-or-later WITH GCC-exception-3.1 AND (AFL-2.1 OR GPL-2.0-or-later) AND GPL-2.0-only AND BSD-3-Clause AND Apache-2.0 AND MIT"
