@@ -7,7 +7,7 @@ FROM rockylinux/rockylinux:8 AS base
 RUN dnf -y install epel-release && \
     dnf -y install --enablerepo=devel --setopt=install_weak_deps=False \
       git-core which ca-certificates tar gzip xz bzip2 make patch file findutils rpm-build python3 \
-      gcc-toolset-13-gcc-c++ \
+      gcc-toolset-13-gcc-c++ gcc-toolset-13-libasan-devel gcc-toolset-13-libubsan-devel \
       fontconfig-devel freetype-devel && \
     dnf clean all && rm -rf /var/cache/dnf
 

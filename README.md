@@ -7,7 +7,7 @@ oldest system the programs must run on. The image has its own versions, independ
 | Content | Version | Where |
 |---|---|---|
 | Rocky Linux | 8 | |
-| GCC (gcc-toolset-13) | 13.3 | default compiler |
+| GCC (gcc-toolset-13), with the address and undefined-behaviour sanitizers | 13.3 | default compiler |
 | CMake, Ninja | 3.31.8, 1.13.2 | in the `PATH` |
 | Qt, static: qtbase and Qt Charts | 6.11.1 | `/opt/qt` |
 | D-Bus library, static | 1.14.10 | `/opt/dbus` |

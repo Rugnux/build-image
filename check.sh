@@ -54,6 +54,16 @@ cmake -G Ninja -S cxx -B cxx-build
 cmake --build cxx-build
 cxx-build/check
 
+echo "== With the sanitizers: a read past the end of an array is reported"
+cat > asan.cpp <<'EOF'
+int main(int argc, char **) {
+    int v[3] = {1, 2, 3};
+    return v[argc + 2];
+}
+EOF
+g++ -fsanitize=address,undefined -o asan asan.cpp
+{ ./asan 2>&1 || true; } | grep -q "stack-buffer-overflow" || fail "the address sanitizer did not report"
+
 echo "== The same for aarch64"
 cmake -G Ninja -S cxx -B arm-build -DCMAKE_TOOLCHAIN_FILE=/opt/aarch64/toolchain.cmake
 cmake --build arm-build
