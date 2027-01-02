@@ -77,6 +77,8 @@ RUN git init -q /opt/emsdk && cd /opt/emsdk && \
     git checkout -q FETCH_HEAD && \
     EMSDK_PYTHON=/usr/bin/python3.12 ./emsdk install 7.0.5 && EMSDK_PYTHON=/usr/bin/python3.12 ./emsdk activate 7.0.5 && \
     rm -rf downloads .git
+# emcc is a Python program, and the python3 of RHEL 8 is too old for it
+ENV EMSDK_PYTHON=/usr/bin/python3.12
 # For the aarch64 rugnux: the cross compiler, the aarch64 libraries of RHEL 8 and the CMake toolchain file
 COPY install-aarch64-cross.sh /tmp/
 RUN /tmp/install-aarch64-cross.sh && rm /tmp/install-aarch64-cross.sh && \
