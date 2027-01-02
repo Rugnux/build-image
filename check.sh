@@ -18,6 +18,8 @@ aarch64-linux-gnu-g++ --version | sed -n 1p
 cmake --version | sed -n 1p
 echo "ninja $(ninja --version)"
 echo "node $(node --version)"
+python3.12 --version
+/opt/emsdk/upstream/emscripten/emcc --version | sed -n 1p
 qemu-aarch64 --version | sed -n 1p
 echo "Qt $(/opt/qt/bin/qtpaths --qt-version)"
 /opt/dbus/bin/dbus-daemon --version | sed -n 1p
@@ -112,6 +114,15 @@ if grep -iE 'qt|dbus|pcre|png16|GL|drm|xcb|xkb|X11' needed.txt; then fail "needs
 # What the X11 libraries read at run time must come from the system
 strings -a qt-build/check > strings.txt
 if grep /opt/xcb strings.txt; then fail "looks for files in /opt/xcb"; fi
+
+echo "== WebAssembly"
+cat > wasm.c <<'EOF'
+#include <emmintrin.h>
+int sum(const int *p) { __m128i v = _mm_loadu_si128((const __m128i *) p); return _mm_cvtsi128_si32(_mm_add_epi32(v, _mm_srli_si128(v, 4))); }
+EOF
+( export EM_CONFIG=/opt/emsdk/.emscripten
+  /opt/emsdk/upstream/emscripten/emcc -O2 -msimd128 -msse2 wasm.c --no-entry -sSTANDALONE_WASM -sEXPORTED_FUNCTIONS=_sum -o wasm.wasm ) || fail "emcc does not compile"
+node -e 'WebAssembly.instantiate(require("fs").readFileSync("wasm.wasm")).then(m => { const e = m.instance.exports; new Int32Array(e.memory.buffer, 1024, 4).set([3, 4, 0, 0]); if (e.sum(1024) !== 7) process.exit(1); console.log("wasm with SIMD runs"); })' || fail "the WebAssembly module does not run"
 
 rm -rf "$tmp"
 echo "== All good"

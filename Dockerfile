@@ -64,6 +64,19 @@ FROM base
 RUN dnf -y module enable nodejs:22 && \
     dnf -y install --setopt=install_weak_deps=False nodejs && \
     dnf clean all && rm -rf /var/cache/dnf
+# For tools/ci/lossless_preview.sh of Jungfraujoch, which holds the WebAssembly reader of the web frontend against the
+# native code: npm, Python 3.12 (Emscripten and Playwright need more than the 3.6 of RHEL 8), the libraries of
+# Playwright's Chromium, and Emscripten at the version that frontend/wasm/build.sh of Jungfraujoch names
+# (tools/ci/install-emscripten.sh there installs the same, and does nothing when it finds this one)
+RUN dnf -y install --setopt=install_weak_deps=False python3.12 npm libatomic alsa-lib atk at-spi2-atk at-spi2-core cairo \
+      cups-libs dbus-libs libdrm libX11 libxcb libXcomposite libXdamage libXext libXfixes libxkbcommon libXrandr \
+      mesa-libgbm nspr nss pango && \
+    dnf clean all && rm -rf /var/cache/dnf
+RUN git init -q /opt/emsdk && cd /opt/emsdk && \
+    git fetch -q --depth 1 https://github.com/emscripten-core/emsdk.git edd18ad591c79d6dd4ab74a718caca49d21d8fa2 && \
+    git checkout -q FETCH_HEAD && \
+    EMSDK_PYTHON=/usr/bin/python3.12 ./emsdk install 7.0.5 && EMSDK_PYTHON=/usr/bin/python3.12 ./emsdk activate 7.0.5 && \
+    rm -rf downloads .git
 # For the aarch64 rugnux: the cross compiler, the aarch64 libraries of RHEL 8 and the CMake toolchain file
 COPY install-aarch64-cross.sh /tmp/
 RUN /tmp/install-aarch64-cross.sh && rm /tmp/install-aarch64-cross.sh && \

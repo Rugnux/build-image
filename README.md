@@ -16,6 +16,8 @@ oldest system the programs must run on. The image has its own versions, independ
 | CMake toolchain file for aarch64 | | `/opt/aarch64/toolchain.cmake` |
 | QEMU, to run aarch64 programs: `qemu-aarch64 <program>` | 10.0 | in the `PATH` |
 | Node.js, for the actions of a CI workflow | 22 | in the `PATH` |
+| Emscripten, to compile to WebAssembly: `source /opt/emsdk/emsdk_env.sh` | 7.0.5 | `/opt/emsdk` |
+| Python, for Emscripten and browser tests; the libraries a headless Chromium needs | 3.12 | `python3.12` |
 
 Downloads have a fixed version and checksum in the `Dockerfile`. The base image and the packages of Rocky Linux, EPEL
 and Debian (QEMU) are those of the day of the build, so building again gives a slightly different image.
@@ -47,7 +49,7 @@ The build directory is in the container and goes away with it. For aarch64 add
    `docker run --rm -v "$PWD/check.sh:/check.sh:ro" build-image /check.sh` checks it.
    GitHub does the same for every pull request and every push to `main`.
 2. If a version changed, change it in the table above and in `THIRD_PARTY_NOTICES.md` too.
-3. Tag the commit: `git tag v1.4 && git push origin v1.4`. GitHub builds, checks and publishes version `1.4`.
+3. Tag the commit: `git tag v1.5 && git push origin v1.5`. GitHub builds, checks and publishes version `1.5`.
 4. Put the version and the digest from the end of the run into the workflows of the programs.
 
 A published version is never replaced: the run fails if it exists.
